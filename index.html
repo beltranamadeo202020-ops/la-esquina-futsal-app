@@ -328,7 +328,36 @@ save();
 
 }
 
-function render(){
+function verCarnet(id){
+  const j=jugadores.find(x=>x.id===id);
+  if(!j)return alert('Jugador no encontrado');
+
+  const equipo=equipos.find(e=>e.id===Number(j.equipo));
+
+  const qr=encodeURIComponent('LEF-'+j.id);
+
+  const ventana=window.open('','_blank');
+  if(!ventana)return alert('Permití abrir ventanas emergentes');
+
+  ventana.document.write(`
+  <html>
+  <head><title>Carnet La Esquina Futsal</title></head>
+  <body style="background:#111;color:white;text-align:center;font-family:Arial;padding:25px">
+    <div style="border:3px solid #d9a52b;border-radius:18px;padding:25px;max-width:350px;margin:auto">
+      <h2>🏆 LA ESQUINA FUTSAL</h2>
+      <h3>CARNET OFICIAL DEL JUGADOR</h3>
+      <h2>${j.nombre}</h2>
+      <p>Club: ${equipo?.nombre || 'Sin equipo'}</p>
+      <p>Camiseta: ${j.numero}</p>
+      <p>Jugador ID: ${j.id}</p>
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qr}">
+      <p>LA ESQUINA FUTSAL • L.E.F.</p>
+      <button onclick="window.print()">IMPRIMIR CARNET</button>
+    </div>
+  </body>
+  </html>`);
+  ventana.document.close();
+}
 
 document.getElementById('totalEquipos').textContent=equipos.length;
 
@@ -356,7 +385,11 @@ document.getElementById('listaJugadores').innerHTML=jugadores.map(j=>`
 
 <p>DNI: ${j.dni||'-'} | Camiseta: ${j.numero||'-'}</p>
 
-<button class="delete" onclick="borrar('jugador',${j.id})">Eliminar</button></div>`).join('')||'<p>Sin jugadores registrados.</p>';
+<button class="action" onclick="verCarnet(${j.id})">
+
+  🎫 VER CARNET DIGITAL
+
+</button><button class="delete" onclick="borrar('jugador',${j.id})">Eliminar</button></div>`).join('')||'<p>Sin jugadores registrados.</p>';
 
 document.getElementById('listaPartidos').innerHTML=partidos.map(p=>`
 
