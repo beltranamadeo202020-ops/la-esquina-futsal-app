@@ -1,0 +1,417 @@
+
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>La Esquina Futsal</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#101114;color:white;font-family:Arial,sans-serif}
+
+header{background:#08090b;padding:24px 18px;border-bottom:3px solid #e0a52b}
+
+header h1{margin:0;font-size:25px}
+
+header p{color:#aaa;margin-bottom:0}
+
+nav{display:flex;overflow-x:auto;background:#191a1e;padding:10px;gap:7px}
+
+nav button{background:#292a30;color:white;border:0;padding:12px;border-radius:7px;white-space:nowrap}
+
+nav button.active{background:#d99b22;color:#111;font-weight:bold}
+
+main{padding:16px;max-width:700px;margin:auto}
+
+h2{font-size:21px}
+
+.card{background:#202126;border:1px solid #35363c;border-radius:12px;padding:16px;margin-bottom:13px}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+
+.stat{background:#202126;padding:17px;border-radius:10px;text-align:center}
+
+.stat strong{display:block;font-size:28px;color:#e5ad39}
+
+.stat span{color:#aaa;font-size:13px}
+
+input,select{width:100%;padding:13px;margin:7px 0;background:#101114;color:white;border:1px solid #444;border-radius:7px}
+
+.action{background:#d99b22;color:#111;border:0;padding:13px;border-radius:7px;width:100%;font-weight:bold;margin-top:7px}
+
+.delete{background:#9b3030;color:white;border:0;border-radius:6px;padding:7px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+
+td,th{padding:10px 5px;text-align:center;border-bottom:1px solid #393a40}
+
+th{color:#e5ad39}
+
+.hidden{display:none}
+
+small{color:#aaa}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>⚽ LA ESQUINA FUTSAL</h1>
+
+<p>TORNEO • COPA VERANO 2026</p>
+
+</header>
+
+<nav>
+
+<button class="active" onclick="show('inicio',this)">Inicio</button>
+
+<button onclick="show('equipos',this)">Equipos</button>
+
+<button onclick="show('jugadores',this)">Jugadores</button>
+
+<button onclick="show('partidos',this)">Partidos</button>
+
+<button onclick="show('tabla',this)">Posiciones</button>
+
+</nav>
+
+<main>
+
+<section id="inicio">
+
+<h2>Panel principal</h2>
+
+<div class="stats">
+
+<div class="stat"><strong id="totalEquipos">0</strong><span>Equipos</span></div>
+
+<div class="stat"><strong id="totalJugadores">0</strong><span>Jugadores</span></div>
+
+<div class="stat"><strong id="totalPartidos">0</strong><span>Partidos</span></div>
+
+<div class="stat"><strong>2026</strong><span>Temporada</span></div>
+
+</div>
+
+<div class="card">
+
+<h3>🏆 Bienvenidos al torneo</h3>
+
+<p>La plataforma oficial de La Esquina Futsal.</p>
+
+<p>Administrá equipos, jugadores, partidos y resultados desde un solo lugar.</p>
+
+</div>
+
+</section>
+
+<section id="equipos" class="hidden">
+
+<h2>🏆 Equipos participantes</h2>
+
+<div class="card">
+
+<input id="nombreEquipo" placeholder="Nombre del equipo">
+
+<input id="delegado" placeholder="Nombre del delegado">
+
+<button class="action" onclick="addEquipo()">AGREGAR EQUIPO</button>
+
+</div>
+
+<div id="listaEquipos"></div>
+
+</section>
+
+<section id="jugadores" class="hidden">
+
+<h2>👤 Registro de jugadores</h2>
+
+<div class="card">
+
+<input id="nombreJugador" placeholder="Nombre y apellido">
+
+<input id="dni" placeholder="DNI">
+
+<input id="numero" type="number" placeholder="Número de camiseta">
+
+<select id="equipoJugador"></select>
+
+<button class="action" onclick="addJugador()">REGISTRAR JUGADOR</button>
+
+</div>
+
+<div id="listaJugadores"></div>
+
+</section>
+
+<section id="partidos" class="hidden">
+
+<h2>⚽ Fixture y resultados</h2>
+
+<div class="card">
+
+<select id="local"></select>
+
+<select id="visitante"></select>
+
+<input id="fecha" type="date">
+
+<button class="action" onclick="addPartido()">CREAR PARTIDO</button>
+
+</div>
+
+<div id="listaPartidos"></div>
+
+</section>
+
+<section id="tabla" class="hidden">
+
+<h2>🥇 Tabla de posiciones</h2>
+
+<div class="card">
+
+<table>
+
+<thead>
+
+<tr><th>Equipo</th><th>PTS</th><th>PJ</th><th>GF</th><th>GC</th></tr>
+
+</thead>
+
+<tbody id="posiciones"></tbody>
+
+</table>
+
+</div>
+
+</section>
+
+</main>
+
+<script>
+
+let equipos=JSON.parse(localStorage.getItem('equipos')||'[]');
+
+let jugadores=JSON.parse(localStorage.getItem('jugadores')||'[]');
+
+let partidos=JSON.parse(localStorage.getItem('partidos')||'[]');
+
+function save(){
+
+localStorage.setItem('equipos',JSON.stringify(equipos));
+
+localStorage.setItem('jugadores',JSON.stringify(jugadores));
+
+localStorage.setItem('partidos',JSON.stringify(partidos));
+
+render();
+
+}
+
+function show(id,btn){
+
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+
+document.getElementById(id).classList.remove('hidden');
+
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+
+btn.classList.add('active');
+
+render();
+
+}
+
+function addEquipo(){
+
+let n=document.getElementById('nombreEquipo').value.trim();
+
+let d=document.getElementById('delegado').value.trim();
+
+if(!n)return alert('Ingresá el nombre del equipo');
+
+equipos.push({id:Date.now(),nombre:n,delegado:d});
+
+document.getElementById('nombreEquipo').value='';
+
+document.getElementById('delegado').value='';
+
+save();
+
+}
+
+function addJugador(){
+
+let n=document.getElementById('nombreJugador').value.trim();
+
+let e=document.getElementById('equipoJugador').value;
+
+if(!n||!e)return alert('Completá los datos');
+
+jugadores.push({id:Date.now(),nombre:n,dni:document.getElementById('dni').value,numero:document.getElementById('numero').value,equipo:e});
+
+save();
+
+document.getElementById('nombreJugador').value='';
+
+document.getElementById('dni').value='';
+
+document.getElementById('numero').value='';
+
+}
+
+function addPartido(){
+
+let l=document.getElementById('local').value;
+
+let v=document.getElementById('visitante').value;
+
+if(!l||!v||l===v)return alert('Seleccioná dos equipos diferentes');
+
+partidos.push({id:Date.now(),local:l,visitante:v,fecha:document.getElementById('fecha').value,golL:'',golV:'',jugado:false});
+
+save();
+
+}
+
+function resultado(id){
+
+let p=partidos.find(x=>x.id===id);
+
+let a=prompt('Goles de '+p.local);
+
+if(a===null||a.trim()===''||!Number.isInteger(Number(a))||Number(a)<0)return;
+
+let b=prompt('Goles de '+p.visitante);
+
+if(b===null||b.trim()===''||!Number.isInteger(Number(b))||Number(b)<0)return;
+
+p.golL=Number(a);p.golV=Number(b);p.jugado=true;
+
+save();
+
+}
+
+function borrar(tipo,id){
+
+if(!confirm('¿Querés eliminar este registro?'))return;
+
+if(tipo==='equipo'){
+
+equipos=equipos.filter(x=>x.id!==id);
+
+jugadores=jugadores.filter(x=>x.equipo!==String(id));
+
+partidos=partidos.filter(x=>x.local!==String(id)&&x.visitante!==String(id));
+
+}
+
+if(tipo==='jugador')jugadores=jugadores.filter(x=>x.id!==id);
+
+if(tipo==='partido')partidos=partidos.filter(x=>x.id!==id);
+
+save();
+
+}
+
+function render(){
+
+document.getElementById('totalEquipos').textContent=equipos.length;
+
+document.getElementById('totalJugadores').textContent=jugadores.length;
+
+document.getElementById('totalPartidos').textContent=partidos.length;
+
+document.getElementById('listaEquipos').innerHTML=equipos.map(e=>`
+
+<div class="card"><b>⚽ ${e.nombre}</b><p>Delegado: ${e.delegado||'Sin asignar'}</p>
+
+<button class="delete" onclick="borrar('equipo',${e.id})">Eliminar</button></div>`).join('')||'<p>Sin equipos registrados.</p>';
+
+let options=equipos.map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
+
+document.getElementById('equipoJugador').innerHTML='<option value="">Seleccionar equipo</option>'+options;
+
+document.getElementById('local').innerHTML='<option value="">Equipo local</option>'+options;
+
+document.getElementById('visitante').innerHTML='<option value="">Equipo visitante</option>'+options;
+
+document.getElementById('listaJugadores').innerHTML=jugadores.map(j=>`
+
+<div class="card"><b>${j.nombre}</b><p>Equipo: ${equipos.find(e=>e.id===Number(j.equipo))?.nombre||'Sin equipo'}</p>
+
+<p>DNI: ${j.dni||'-'} | Camiseta: ${j.numero||'-'}</p>
+
+<button class="delete" onclick="borrar('jugador',${j.id})">Eliminar</button></div>`).join('')||'<p>Sin jugadores registrados.</p>';
+
+document.getElementById('listaPartidos').innerHTML=partidos.map(p=>`
+
+<div class="card"><small>${p.fecha||'Fecha a confirmar'}</small>
+
+<h3>${equipos.find(e=>e.id===Number(p.local))?.nombre||'Equipo'} vs ${equipos.find(e=>e.id===Number(p.visitante))?.nombre||'Equipo'}</h3>
+
+${p.jugado?`<h2>${p.golL} - ${p.golV}</h2>`:'<small>Pendiente</small>'}
+
+<button class="action" onclick="resultado(${p.id})">${p.jugado?'Editar resultado':'Cargar resultado'}</button>
+
+<button class="delete" onclick="borrar('partido',${p.id})">Eliminar</button></div>`).join('')||'<p>No hay partidos cargados.</p>';
+
+let tabla=equipos.map(e=>{
+
+let pj=0,pts=0,gf=0,gc=0;
+
+partidos.filter(p=>p.jugado).forEach(p=>{
+
+if(Number(p.local)===e.id){
+
+pj++;gf+=p.golL;gc+=p.golV;
+
+if(p.golL>p.golV)pts+=3;
+
+if(p.golL===p.golV)pts++;
+
+}
+
+if(Number(p.visitante)===e.id){
+
+pj++;gf+=p.golV;gc+=p.golL;
+
+if(p.golV>p.golL)pts+=3;
+
+if(p.golV===p.golL)pts++;
+
+}
+
+});
+
+return {nombre:e.nombre,pj,pts,gf,gc};
+
+}).sort((a,b)=>b.pts-a.pts||((b.gf-b.gc)-(a.gf-a.gc)));
+
+document.getElementById('posiciones').innerHTML=tabla.map((e,i)=>`
+
+<tr><td>${i+1}. ${e.nombre}</td><td><b>${e.pts}</b></td><td>${e.pj}</td><td>${e.gf}</td><td>${e.gc}</td></tr>`).join('');
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
